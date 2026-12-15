@@ -56,6 +56,18 @@ describe('une requête', () => {
     expect(calls[0]!.headers['User-Agent']).toMatch(/^ophelix-node\/\S+ node\/v\d+/)
     expect(calls[0]!.headers['Idempotency-Key']).toBeUndefined()
     expect(calls[0]!.headers['Content-Type']).toBeUndefined()
+    expect(calls[0]!.headers['Accept-Language']).toBeUndefined()
+  })
+
+  it('demande la langue du client, ou celle de l’appel', async () => {
+    const { fetch, calls } = fakeFetch({ body: claim('clm_1') }, { body: claim('clm_1') })
+    const { ophelix } = client(fetch, { language: 'en' })
+
+    await ophelix.claims.retrieve('clm_1')
+    await ophelix.claims.retrieve('clm_1', {}, { language: 'fr' })
+
+    expect(calls[0]!.headers['Accept-Language']).toBe('en')
+    expect(calls[1]!.headers['Accept-Language']).toBe('fr')
   })
 
   it('envoie une écriture en JSON avec une clé d’idempotence tirée pour elle', async () => {
@@ -100,6 +112,17 @@ describe('une requête', () => {
     expect(calls[0]!.body).toBeUndefined()
     expect(calls[0]!.headers['Idempotency-Key']).toBe('ma-cle')
     expect(calls[0]!.headers['Ophelix-Version']).toBe('2027-01-01')
+  })
+
+  it('joint la preuve de poste quand l’appel la donne, et seulement alors', async () => {
+    const { fetch, calls } = fakeFetch({ body: claim('clm_1', 'ready') }, { body: claim('clm_1', 'ready') })
+    const { ophelix } = client(fetch)
+
+    await ophelix.claims.finalize('clm_1', {}, { workstationProof: 'wac_preuve' })
+    await ophelix.claims.finalize('clm_1')
+
+    expect(calls[0]!.headers['Ophelix-Workstation-Proof']).toBe('wac_preuve')
+    expect(calls[1]!.headers['Ophelix-Workstation-Proof']).toBeUndefined()
   })
 
   it('suit les routes imbriquées', async () => {

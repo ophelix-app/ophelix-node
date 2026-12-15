@@ -52,6 +52,7 @@ En CommonJS : `const { Ophelix } = require('@ophelix/node')`. Le parcours comple
 | Réglage | Par défaut | Sens |
 | --- | --- | --- |
 | `apiVersion` | celle que la bibliothèque épingle | L'en-tête `Ophelix-Version` |
+| `language` | aucune : l'API répond en français | L'en-tête `Accept-Language`, `fr` ou `en` : la langue des messages d'erreur |
 | `baseUrl` | `https://api.ophelix.fr` | L'adresse de l'API, sans `/v1` |
 | `maxRetries` | `2` | Les reprises après un 429, un 5xx ou une coupure |
 | `timeout` | `60000` | Le délai d'une tentative, en millisecondes |
@@ -62,7 +63,7 @@ const ophelix = new Ophelix(key, { maxRetries: 4, timeout: 20_000 })
 ophelix.livemode // false pour une clé de test
 ```
 
-Chaque méthode accepte en dernier argument des options d'appel : `idempotencyKey`, `apiVersion`, `maxRetries`, `timeout`, `signal`.
+Chaque méthode accepte en dernier argument des options d'appel : `idempotencyKey`, `apiVersion`, `language`, `maxRetries`, `timeout`, `signal`.
 
 ### Objets
 

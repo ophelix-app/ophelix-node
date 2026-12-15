@@ -1,5 +1,5 @@
 import { OphelixServices } from './generated/services'
-import { API_VERSION, VERSION } from './generated/version'
+import { API_VERSION, type Language, VERSION } from './generated/version'
 import { HttpRequester } from './requester'
 import { webhooks } from './webhooks'
 
@@ -8,6 +8,8 @@ export const DEFAULT_BASE_URL = 'https://api.ophelix.fr'
 export interface OphelixConfig {
   /** La version de l'API. Par défaut, celle que cette version de la bibliothèque épingle. */
   apiVersion?: string
+  /** La langue des messages d'erreur, dans `Accept-Language` : `fr` ou `en`. Par défaut, l'en-tête ne part pas et l'API répond en français. */
+  language?: Language
   /** L'adresse de l'API, sans `/v1`. */
   baseUrl?: string
   /** Le nombre de reprises après un 429, un 5xx ou une coupure. Par défaut, 2. */
@@ -50,6 +52,7 @@ export class Ophelix extends OphelixServices {
       new HttpRequester({
         apiKey,
         apiVersion,
+        language: config.language,
         baseUrl: (config.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, ''),
         maxRetries: config.maxRetries ?? 2,
         timeout: config.timeout ?? 60_000,

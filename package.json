@@ -1,6 +1,6 @@
 {
   "name": "@ophelix/node",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Bibliothèque Node officielle de l'API Ophelix : facturation de l'Assurance Maladie.",
   "keywords": [
     "ophelix",
@@ -11,14 +11,14 @@
   ],
   "homepage": "https://docs.ophelix.fr/guides/bibliotheques",
   "bugs": {
-    "url": "https://github.com/lunifyfr/ophelix-node/issues"
+    "url": "https://github.com/ophelix-app/ophelix-node/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/lunifyfr/ophelix-node.git"
+    "url": "git+https://github.com/ophelix-app/ophelix-node.git"
   },
   "license": "MIT",
-  "author": "Lunify SAS",
+  "author": "Ophelix",
   "type": "module",
   "sideEffects": false,
   "exports": {

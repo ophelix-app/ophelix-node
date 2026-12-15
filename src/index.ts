@@ -12,7 +12,7 @@ export {
   OphelixSignatureVerificationError,
 } from './errors'
 export type * from './generated/types'
-export { API_VERSION, VERSION } from './generated/version'
+export { API_VERSION, LANGUAGES, type Language, VERSION } from './generated/version'
 export { ListPromise, type Page } from './list'
 export type { ExpandParams, ListParams } from './params'
 export type { OphelixResponse, RequestOptions, ResponseMeta } from './requester'

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { OphelixConnectionError, OphelixError } from './errors'
+import type { Language } from './generated/version'
 import { ListPromise, type Page } from './list'
 import type { ListParams } from './params'
 import { asIdentifier, encodeQuery } from './query'
@@ -12,6 +13,13 @@ export interface RequestOptions {
   idempotencyKey?: string
   /** La version de l'API pour cet appel seulement. */
   apiVersion?: string
+  /** La langue des messages d'erreur pour cet appel seulement, dans `Accept-Language`. */
+  language?: Language
+  /**
+   * La preuve du poste d'où part la demande, `wac_…` : un défi de `workstationChallenges.create()`
+   * que l'agent de ce poste a attesté. Exigée pour lire, signer ou confier une carte relayée.
+   */
+  workstationProof?: string
   /** Le nombre de reprises après un 429, un 5xx ou une coupure. */
   maxRetries?: number
   /** Le délai d'une tentative, en millisecondes. */
@@ -57,6 +65,7 @@ export function segment(value: string): string {
 export interface RequesterConfig {
   apiKey: string
   apiVersion: string
+  language?: Language | undefined
   baseUrl: string
   maxRetries: number
   timeout: number
@@ -89,7 +98,11 @@ export class HttpRequester implements Requester {
       'Ophelix-Version': options.apiVersion ?? this.config.apiVersion,
       'User-Agent': this.config.userAgent,
     }
+    // Sans langue choisie, l'en-tête ne part pas : l'API répond en français.
+    const language = options.language ?? this.config.language
+    if (language !== undefined) headers['Accept-Language'] = language
     if (body !== undefined) headers['Content-Type'] = 'application/json'
+    if (options.workstationProof !== undefined) headers['Ophelix-Workstation-Proof'] = options.workstationProof
     // Une clé par appel, gardée d'une reprise à l'autre : une écriture rejouée ne se double pas.
     if (method !== 'GET') headers['Idempotency-Key'] = options.idempotencyKey ?? randomUUID()
 

@@ -51,7 +51,10 @@ describe.skipIf(!key)('le guide de démarrage, avec la bibliothèque', () => {
     expect((await ophelix.claims.finalize(claim.id)).status).toBe('ready')
     expect((await ophelix.claims.secure(claim.id)).status).toBe('secured')
 
+    // Le simulateur fait partir la facture dans son lot, puis l'acquitte : l'envoi est l'affaire du moteur.
     await ophelix.testHelpers.claims.simulateReturn(claim.id, { scenario: 'arl_positive' })
+    const { batch } = await ophelix.claims.retrieve(claim.id)
+    expect(batch).toMatch(/^bat_/)
     const paid = await ophelix.testHelpers.claims.simulateReturn(claim.id, { scenario: 'payment' })
     expect(paid.status).toBe('paid')
     // Sans part obligatoire calculée, la caisse simulée règle le total facturé.
